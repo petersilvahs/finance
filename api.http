@@ -1,0 +1,55 @@
+### ====================================================================
+### 🏦 Core Banking API - Testes de Requisição com REST Client
+### ====================================================================
+### Dica: Com a extensão REST Client instalada, clique em "Send Request" 
+### logo acima de cada requisição para testar os endpoints diretamente!
+
+@baseUrl = http://localhost:5000/api
+@correlationId = {{$guid}}
+@idempotencyKey = {{$guid}}
+
+### 1. Obter todas as contas
+GET {{baseUrl}}/accounts
+Accept: application/json
+X-Correlation-Id: {{correlationId}}
+
+###
+
+### 2. Obter extrato de uma conta
+@accountId = acc-001
+GET {{baseUrl}}/accounts/{{accountId}}/statement
+Accept: application/json
+X-Correlation-Id: {{correlationId}}
+
+###
+
+### 3. Realizar Transferência Pix (Com Idempotência & Concorrência)
+POST {{baseUrl}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{idempotencyKey}}
+X-Correlation-Id: {{correlationId}}
+
+{
+  "fromAccountId": "acc-001",
+  "toAccountId": "acc-002",
+  "amount": 150.00,
+  "description": "Pagamento de Serviços via REST Client"
+}
+
+###
+
+### 4. Teste de Idempotência (Simulando Duplo Clique com a mesma Idempotency-Key)
+# Se enviar essa requisição após a anterior usando a mesma chave,
+# o Core Banking NÃO pode debitar a conta novamente!
+POST {{baseUrl}}/transfers
+Content-Type: application/json
+Idempotency-Key: {{idempotencyKey}}
+X-Correlation-Id: {{correlationId}}
+
+{
+  "fromAccountId": "acc-001",
+  "toAccountId": "acc-002",
+  "amount": 150.00,
+  "description": "Tentativa de Reenvio (Deve retornar o mesmo resultado sem re-debitar)"
+}
+

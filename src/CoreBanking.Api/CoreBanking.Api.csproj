@@ -4,6 +4,12 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- 📖 1. Habilita a geração do arquivo XML com os comentários de código -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    
+    <!-- 🔕 2. Evita warnings para métodos que você ainda não comentou -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
